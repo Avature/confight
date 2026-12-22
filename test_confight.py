@@ -517,6 +517,7 @@ if getattr(subprocess, 'run', None) is None:
 class Repository(object):
     def __init__(self, tmpdir):
         self.tmpdir = tmpdir
+        self._files = {}
 
     def get(self, name):
         if name not in self._files:
@@ -540,7 +541,6 @@ class Repository(object):
     def load(self, name):
         return self.create(name, self._contents[name].encode('utf8'))
 
-    _files = {}
     _contents = {
         'config.toml': u"""\
 [section]
