@@ -34,11 +34,14 @@ def load_user_app(
     :param extension: filename extension for config, defaults to `toml`
     :param force_extension: Only read files with given extension.
     :param user_prefix: base directory for default user config locations
-                        defaults to ~/.config/<name>
+                        defaults to $XDG_CONFIG_HOME/<name> or ~/.config/<name>
     :returns: Single dict with all the loaded config
     """
     if user_prefix is None:
-        user_prefix = os.path.join("~/.config", name)
+        config_home = os.environ.get("XDG_CONFIG_HOME", "")
+        if not os.path.isabs(config_home):
+            config_home = "~/.config"
+        user_prefix = os.path.join(config_home, name)
     filename = "config.{ext}".format(ext=extension)
     kwargs.setdefault("user_file_path", os.path.join(user_prefix, filename))
     kwargs.setdefault("user_dir_path", os.path.join(user_prefix, "conf.d"))

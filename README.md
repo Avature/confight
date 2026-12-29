@@ -58,6 +58,9 @@ the priority their values will have when merging. The last one wins.
 3. ~/.config/app/config.toml
 4. ~/.config/app/conf.d/*
 
+If `XDG_CONFIG_HOME` is an absolute path, it replaces `~/.config` in steps
+3 and 4. An explicit `user_prefix` still takes precedence.
+
 Is specially good for externally managed configs or *debian-packaged*
 applications, avoiding clashes between installed files and generated configs,
 for changes that would stay forever unless manually merged.
