@@ -378,6 +378,28 @@ class TestLoadApp(LoadAppBehaviour):
 
 
 class TestLoadUserApp(LoadAppBehaviour):
+    @pytest.fixture(autouse=True)
+    def clear_config_home(self, monkeypatch):
+        monkeypatch.delenv('XDG_CONFIG_HOME', raising=False)
+
+    def test_it_should_use_xdg_config_home(self, monkeypatch):
+        monkeypatch.setenv('XDG_CONFIG_HOME', '/custom')
+        config = self.load_app('myapp')
+
+        assert_that(self.loaded_paths(config), contains_exactly(
+            '/etc/myapp/config.toml',
+            '/etc/myapp/conf.d',
+            '/custom/myapp/config.toml',
+            '/custom/myapp/conf.d'
+        ))
+
+    @pytest.mark.parametrize('base', ['', 'relative'])
+    def test_it_should_ignore_invalid_xdg_config_home(self, base, monkeypatch):
+        monkeypatch.setenv('XDG_CONFIG_HOME', base)
+        config = self.load_app('myapp')
+
+        assert '~/.config/myapp/config.toml' in self.loaded_paths(config)
+
     def test_it_should_load_from_default_user_path(self):
         config = self.load_app('myapp')
 
@@ -433,7 +455,8 @@ class TestLoadUserApp(LoadAppBehaviour):
             '~/.config/myapp/conf.d',
         ))
 
-    def test_it_should_use_prefix_for_default_user_locations(self):
+    def test_it_should_use_prefix_for_default_user_locations(self, monkeypatch):
+        monkeypatch.setenv('XDG_CONFIG_HOME', '/custom')
         config = self.load_app('myapp', user_prefix='/my/path')
 
         assert_that(self.loaded_paths(config), contains_exactly(
